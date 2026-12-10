@@ -35,11 +35,13 @@
   }
 
   function text(path, fallback = "") {
+    if (currentLang === "ja" || currentLang === "zh-CN") return path?.[currentLang] || fallback;
     return path?.[currentLang] || path?.en || fallback;
   }
 
   function ui(key) {
-    return uiText[currentLang][key] || uiText.en[key] || "";
+    if (currentLang === "zh-CN") return uiText[currentLang]?.[key] || "";
+    return uiText[currentLang]?.[key] || uiText.en[key] || "";
   }
 
   function setTheme(theme) {
@@ -51,6 +53,7 @@
   }
 
   function setLanguage(lang, options = {}) {
+    if (!Object.prototype.hasOwnProperty.call(uiText, lang)) lang = "en";
     currentLang = lang;
     root.lang = lang;
     localStorage.setItem("mequbal-language", lang);
@@ -63,6 +66,30 @@
       const key = element.dataset.i18n;
       element.textContent = ui(key);
     });
+    const accessibleLabels = {
+      ".reader-controls": "readerControls",
+      ".text-controls": "textControls",
+      ".text-decrease": "decreaseText",
+      ".text-increase": "increaseText",
+      ".language-switcher": "languageLabel",
+      "#chapterNav": "chapterPager",
+      "#chapters": "bookChapters",
+      ".back-to-top": "backToTop"
+    };
+
+    Object.entries(accessibleLabels).forEach(([selector, key]) => {
+      document.querySelector(selector)?.setAttribute("aria-label", ui(key));
+    });
+
+    navToggle.querySelector(".visually-hidden").textContent = ui("toggleNavigation");
+    document.querySelector('meta[name="description"]')?.setAttribute("content", ui("description"));
+
+    const chineseEdition = lang === "zh-CN";
+    document.title = chineseEdition ? "卡巴拉修习者" : "Mequbal";
+    document.querySelector(".brand-logo")?.setAttribute("alt", document.title);
+    textDecrease.textContent = chineseEdition ? "字−" : "A−";
+    textIncrease.textContent = chineseEdition ? "字+" : "A+";
+
     setTheme(root.dataset.theme || "light");
     renderNav();
     renderCurrentChapter();
@@ -163,14 +190,25 @@
     }
 
     const chapterIndex = chapterIndexById(chapter.id);
-    const titleLine = chapter.hebrew
-      ? `<h2>${escapeHtml(text(chapter.title))} <span lang="he" dir="rtl">${escapeHtml(chapter.hebrew)}</span></h2>`
-      : `<h2>${escapeHtml(text(chapter.title))}</h2>`;
+    const chapterTitle = text(chapter.title);
+    const compoundTitle = currentLang === "ja" && chapterTitle.includes("、");
+    const titleContent = compoundTitle
+      ? chapterTitle.split(/(?<=、)/u).map(part =>
+          `<span class="chapter-title-part">${escapeHtml(part)}</span>`
+        ).join("<wbr>")
+      : escapeHtml(chapterTitle);
+    const titleClass = compoundTitle ? ' class="chapter-title--compound"' : "";
+    const titleLine = `<h2${titleClass}>${titleContent}${chapter.hebrew
+      ? ` <span lang="he" dir="rtl">${escapeHtml(chapter.hebrew)}</span>`
+      : ""}</h2>`;
 
     const subtitle = text(chapter.subtitle)
       ? `<p class="chapter-subtitle">${escapeHtml(text(chapter.subtitle))}</p>`
       : "";
-    const languageSections = chapter.sections[currentLang] || chapter.sections.en || [];
+    const languageSections = chapter.sections[currentLang] ||
+      ((currentLang === "ja" || currentLang === "zh-CN")
+        ? [{ paragraphs: [ui("translationPending")] }]
+        : chapter.sections.en || []);
     const sections = languageSections
       .map((section, sectionIndex) => {
         const heading = text(section.heading)
@@ -178,8 +216,15 @@
           : "";
         const paragraphs = section.paragraphs
           .map((paragraph) => {
-            const attrs = isHebrewBlock(paragraph) ? ' class="hebrew-text" lang="he" dir="rtl"' : "";
-            return `<p${attrs}>${escapeHtml(paragraph)}</p>`;
+            const containsEastAsianText = (currentLang === "ja" || currentLang === "zh-CN") && /[\u3040-\u30ff\u3400-\u9fff]/.test(paragraph);
+            const attrs = isHebrewBlock(paragraph) && !containsEastAsianText
+              ? ' class="hebrew-text" lang="he" dir="rtl"'
+              : "";
+            const content = containsEastAsianText
+              ? escapeHtml(paragraph).replace(/[\u0590-\u05ff]+(?:[ \t-]+[\u0590-\u05ff]+)*/g,
+                  phrase => '<bdi class="inline-hebrew" lang="he" dir="rtl">' + phrase + '</bdi>')
+              : escapeHtml(paragraph);
+            return '<p' + attrs + '>' + content + '</p>';
           })
           .join("");
         return `<section class="chapter-section">${heading}${paragraphs}</section>`;
@@ -256,7 +301,7 @@
     const savedNavCollapsed = localStorage.getItem("mequbal-nav-collapsed") === "true";
 
     if (savedNavCollapsed) layout.classList.add("is-nav-collapsed");
-    navToggle.setAttribute("aria-expanded", String(!savedNavCollapsed));
+    navToggle.setAttribute("aria-expanded", String(!window.matchMedia("(max-width: 860px)").matches && !savedNavCollapsed));
 
     currentChapterId = validChapterId(currentHashId());
 

@@ -3,13 +3,13 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Mequbal - a bilingual web edition.">
+    <meta name="description" content="Mequbal - a multilingual web edition.">
     <title>Mequbal</title>
     <link rel="icon" type="image/png" href="icon.png">
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
-    <a class="skip-link" href="#reader">Skip to text</a>
+    <a class="skip-link" href="#reader" data-i18n="skipToText">Skip to text</a>
 
     <header class="site-header" id="top">
       <button class="icon-button nav-toggle" type="button" aria-expanded="false" aria-controls="chapterNav">
@@ -33,6 +33,12 @@
           </button>
           <button class="control-button lang-button" type="button" data-lang="es" aria-label="Leer en español">
             <span aria-hidden="true">🇪🇸</span>
+          </button>
+          <button class="control-button lang-button" type="button" data-lang="ja" lang="ja" aria-label="日本語で読む">
+            <span aria-hidden="true">🇯🇵</span>
+          </button>
+          <button class="control-button lang-button" type="button" data-lang="zh-CN" lang="zh-CN" aria-label="阅读简体中文版">
+            <span aria-hidden="true">🇨🇳</span>
           </button>
         </div>
 
@@ -67,6 +73,8 @@
     <button class="back-to-top" type="button" aria-label="Back to top">↑</button>
 
     <script src="content.js"></script>
+    <script src="content-ja.js"></script>
+    <script src="content-zh.js"></script>
     <script src="app.js"></script>
   </body>
 </html>
