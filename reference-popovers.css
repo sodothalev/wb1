@@ -1,0 +1,69 @@
+.reference-anchor {
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-decoration-line: underline;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 1px;
+  text-decoration-color: currentColor;
+  text-underline-offset: 0.22em;
+  cursor: pointer;
+}
+
+.reference-anchor:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.reference-popover {
+  position: fixed;
+  z-index: 30;
+  width: min(25rem, calc(100vw - 24px));
+  margin: 0;
+  padding: 1rem 1.15rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  font-family: inherit;
+  font-size: calc(0.94rem * var(--reader-font-scale));
+  line-height: 1.65;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.reference-popover[hidden] {
+  display: none;
+}
+
+.reference-popover__explanation {
+  margin: 0;
+}
+
+.reference-popover__source {
+  display: block;
+  margin-top: 0.8rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--border);
+  color: var(--accent-strong);
+  font: inherit;
+  font-size: 0.9em;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.reference-popover__source:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .reference-popover {
+    width: min(25rem, calc(100vw - 20px));
+    padding: 0.85rem 1rem;
+  }
+}

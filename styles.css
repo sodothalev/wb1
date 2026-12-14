@@ -178,8 +178,7 @@ button {
   gap: 0.45rem;
 }
 
-.text-controls,
-.language-switcher {
+.text-controls {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
@@ -205,11 +204,6 @@ button {
 .control-button:disabled {
   cursor: not-allowed;
   opacity: 0.42;
-}
-
-.lang-button {
-  font-size: 1.05rem;
-  padding: 0 0.5rem;
 }
 
 .theme-toggle {
@@ -513,7 +507,6 @@ h3 {
     font-size: 0.76rem;
   }
 
-  .lang-button,
   .theme-toggle {
     font-size: 0.92rem;
   }
@@ -573,61 +566,7 @@ h3 {
 }
 
 
-/* Japanese reading edition */
 
-html[lang="ja"] body {
-  font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP",
-    "Noto Serif JP", "MS PMincho", serif;
-}
-
-html[lang="ja"] .chapter-section p:not(.hebrew-text) {
-  line-height: 1.95;
-  letter-spacing: 0.025em;
-  line-break: strict;
-  word-break: normal;
-  overflow-wrap: anywhere;
-  hyphens: none;
-  text-wrap: wrap;
-}
-
-html[lang="ja"] .chapter h2 {
-  font-size: clamp(1.295rem, 3.85vw, 2.38rem);
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-
-html[lang="ja"] .chapter:has(.chapter-title--compound) {
-  container-type: inline-size;
-}
-
-html[lang="ja"] .chapter h2.chapter-title--compound {
-  font-size: clamp(1.295rem, 5cqi, 2.38rem);
-  text-wrap: balance;
-  line-break: strict;
-  overflow-wrap: normal;
-}
-
-html[lang="ja"] .chapter h2 .chapter-title-part {
-  display: inline-block;
-  color: inherit;
-  font-size: inherit;
-  white-space: nowrap;
-}
-
-html[lang="ja"] .chapter-section h3 {
-  line-height: 1.55;
-}
-
-html[lang="ja"] .chapter-subtitle {
-  font-style: normal;
-  line-height: 1.6;
-}
-
-html[lang="ja"] .chapter-section .hebrew-text,
-html[lang="ja"] .chapter h2 span[lang="he"],
-html[lang="ja"] .site-footer {
-  font-family: "Times New Roman", serif;
-}
 
 @media (max-width: 380px) {
   .site-header {
@@ -659,8 +598,7 @@ html[lang="ja"] .site-footer {
   }
 
   .reader-controls,
-  .text-controls,
-  .language-switcher {
+  .text-controls {
     gap: 0.15rem;
   }
 
@@ -669,64 +607,4 @@ html[lang="ja"] .site-footer {
     height: 32px;
     padding-inline: 0.2rem;
   }
-
-  .lang-button {
-    font-size: 0.9rem;
-  }
-}
-
-/* Japanese inline Hebrew typography */
-html[lang="ja"] .inline-hebrew {
-  font-family: "Times New Roman", serif;
-  letter-spacing: normal;
-  unicode-bidi: isolate;
-}
-
-
-/* Simplified Chinese reading edition */
-
-html[lang="zh-CN"] body {
-  font-family: "Songti SC", "Noto Serif CJK SC", "Noto Serif SC",
-    "SimSun", "STSong", serif;
-}
-
-html[lang="zh-CN"] .chapter-section p:not(.hebrew-text) {
-  line-height: 1.95;
-  letter-spacing: 0.025em;
-  line-break: strict;
-  word-break: normal;
-  overflow-wrap: anywhere;
-  hyphens: none;
-  text-wrap: wrap;
-}
-
-html[lang="zh-CN"] .chapter h2 {
-  font-size: clamp(1.295rem, 3.85vw, 2.38rem);
-  line-height: 1.4;
-  line-break: strict;
-  overflow-wrap: anywhere;
-}
-
-html[lang="zh-CN"] .chapter-section h3 {
-  line-height: 1.55;
-  line-break: strict;
-  overflow-wrap: anywhere;
-}
-
-html[lang="zh-CN"] .chapter-subtitle {
-  font-style: normal;
-  line-height: 1.6;
-  line-break: strict;
-}
-
-html[lang="zh-CN"] .chapter-section .hebrew-text,
-html[lang="zh-CN"] .chapter h2 span[lang="he"],
-html[lang="zh-CN"] .site-footer,
-html[lang="zh-CN"] .inline-hebrew {
-  font-family: "Times New Roman", serif;
-  letter-spacing: normal;
-}
-
-html[lang="zh-CN"] .inline-hebrew {
-  unicode-bidi: isolate;
 }

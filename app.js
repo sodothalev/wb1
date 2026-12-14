@@ -6,7 +6,6 @@
   const bookNav = document.querySelector("#bookNav");
   const chaptersRoot = document.querySelector("#chapters");
   const themeToggle = document.querySelector(".theme-toggle");
-  const langButtons = Array.from(document.querySelectorAll(".lang-button"));
   const textDecrease = document.querySelector(".text-decrease");
   const textIncrease = document.querySelector(".text-increase");
   const backToTop = document.querySelector(".back-to-top");
@@ -17,7 +16,7 @@
   const availableChapters = chapters.filter((chapter) => chapter.available !== false);
   const availableChapterIds = new Set(availableChapters.map((chapter) => chapter.id));
   const fontScaleSteps = [1, 1.08, 1.16, 1.26];
-  let currentLang = "en";
+  const currentLang = "en";
   let currentFontIndex = 1;
   let currentChapterId = "";
 
@@ -35,13 +34,11 @@
   }
 
   function text(path, fallback = "") {
-    if (currentLang === "ja" || currentLang === "zh-CN") return path?.[currentLang] || fallback;
-    return path?.[currentLang] || path?.en || fallback;
+    return path?.en || fallback;
   }
 
   function ui(key) {
-    if (currentLang === "zh-CN") return uiText[currentLang]?.[key] || "";
-    return uiText[currentLang]?.[key] || uiText.en[key] || "";
+    return uiText.en[key] || "";
   }
 
   function setTheme(theme) {
@@ -52,43 +49,32 @@
     themeToggle.querySelector(".theme-toggle__icon").textContent = theme === "dark" ? "☀" : "☾";
   }
 
-  function setLanguage(lang, options = {}) {
-    if (!Object.prototype.hasOwnProperty.call(uiText, lang)) lang = "en";
-    currentLang = lang;
-    root.lang = lang;
-    localStorage.setItem("mequbal-language", lang);
-    langButtons.forEach((button) => {
-      const isActive = button.dataset.lang === lang;
-      button.classList.toggle("is-active", isActive);
-      button.setAttribute("aria-pressed", String(isActive));
+  function setLanguage(options = {}) {
+    root.lang = "en";
+    translatable.forEach(element => {
+      element.textContent = ui(element.dataset.i18n);
     });
-    translatable.forEach((element) => {
-      const key = element.dataset.i18n;
-      element.textContent = ui(key);
-    });
+
     const accessibleLabels = {
       ".reader-controls": "readerControls",
       ".text-controls": "textControls",
       ".text-decrease": "decreaseText",
       ".text-increase": "increaseText",
-      ".language-switcher": "languageLabel",
       "#chapterNav": "chapterPager",
       "#chapters": "bookChapters",
       ".back-to-top": "backToTop"
     };
 
-    Object.entries(accessibleLabels).forEach(([selector, key]) => {
-      document.querySelector(selector)?.setAttribute("aria-label", ui(key));
+    Object.entries(accessibleLabels).forEach(([selector,key]) => {
+      document.querySelector(selector)?.setAttribute("aria-label",ui(key));
     });
 
     navToggle.querySelector(".visually-hidden").textContent = ui("toggleNavigation");
-    document.querySelector('meta[name="description"]')?.setAttribute("content", ui("description"));
-
-    const chineseEdition = lang === "zh-CN";
-    document.title = chineseEdition ? "卡巴拉修习者" : "Mequbal";
-    document.querySelector(".brand-logo")?.setAttribute("alt", document.title);
-    textDecrease.textContent = chineseEdition ? "字−" : "A−";
-    textIncrease.textContent = chineseEdition ? "字+" : "A+";
+    document.querySelector('meta[name="description"]')?.setAttribute("content",ui("description"));
+    document.title = "Mequbal";
+    document.querySelector(".brand-logo")?.setAttribute("alt",document.title);
+    textDecrease.textContent = "A−";
+    textIncrease.textContent = "A+";
 
     setTheme(root.dataset.theme || "light");
     renderNav();
@@ -96,10 +82,7 @@
     setActiveChapter(currentChapterId);
     updateReadingProgress();
 
-    if (options.keepPosition) {
-      const current = document.getElementById(currentChapterId);
-      if (current) current.scrollIntoView();
-    }
+    if (options.keepPosition) document.getElementById(currentChapterId)?.scrollIntoView();
   }
 
   function setFontIndex(index) {
@@ -165,6 +148,7 @@
   }
 
   function validChapterId(id) {
+    if (id === "derej-kavanah-teshuvah" && availableChapterIds.has("kavanah")) return "kavanah";
     return availableChapterIds.has(id) ? id : availableChapters[0]?.id || "";
   }
 
@@ -183,6 +167,7 @@
   }
 
   function renderCurrentChapter() {
+    window.mequbalReferenceUI.close();
     const chapter = chapterById.get(currentChapterId);
     if (!chapter) {
       chaptersRoot.innerHTML = "";
@@ -191,13 +176,8 @@
 
     const chapterIndex = chapterIndexById(chapter.id);
     const chapterTitle = text(chapter.title);
-    const compoundTitle = currentLang === "ja" && chapterTitle.includes("、");
-    const titleContent = compoundTitle
-      ? chapterTitle.split(/(?<=、)/u).map(part =>
-          `<span class="chapter-title-part">${escapeHtml(part)}</span>`
-        ).join("<wbr>")
-      : escapeHtml(chapterTitle);
-    const titleClass = compoundTitle ? ' class="chapter-title--compound"' : "";
+    const titleContent = escapeHtml(chapterTitle);
+    const titleClass = "";
     const titleLine = `<h2${titleClass}>${titleContent}${chapter.hebrew
       ? ` <span lang="he" dir="rtl">${escapeHtml(chapter.hebrew)}</span>`
       : ""}</h2>`;
@@ -205,26 +185,23 @@
     const subtitle = text(chapter.subtitle)
       ? `<p class="chapter-subtitle">${escapeHtml(text(chapter.subtitle))}</p>`
       : "";
-    const languageSections = chapter.sections[currentLang] ||
-      ((currentLang === "ja" || currentLang === "zh-CN")
-        ? [{ paragraphs: [ui("translationPending")] }]
-        : chapter.sections.en || []);
+    const languageSections = chapter.sections.en || [];
     const sections = languageSections
       .map((section, sectionIndex) => {
         const heading = text(section.heading)
           ? `<h3 id="${escapeHtml(chapter.id)}-${sectionIndex}">${escapeHtml(text(section.heading))}</h3>`
           : "";
         const paragraphs = section.paragraphs
-          .map((paragraph) => {
-            const containsEastAsianText = (currentLang === "ja" || currentLang === "zh-CN") && /[\u3040-\u30ff\u3400-\u9fff]/.test(paragraph);
-            const attrs = isHebrewBlock(paragraph) && !containsEastAsianText
+          .map((paragraph, paragraphIndex) => {
+            const attrs = isHebrewBlock(paragraph)
               ? ' class="hebrew-text" lang="he" dir="rtl"'
               : "";
-            const content = containsEastAsianText
+            const content = !attrs
               ? escapeHtml(paragraph).replace(/[\u0590-\u05ff]+(?:[ \t-]+[\u0590-\u05ff]+)*/g,
                   phrase => '<bdi class="inline-hebrew" lang="he" dir="rtl">' + phrase + '</bdi>')
               : escapeHtml(paragraph);
-            return '<p' + attrs + '>' + content + '</p>';
+            const paragraphId = `${chapter.id}:${sectionIndex + 1}.${paragraphIndex + 1}`;
+            return '<p data-paragraph-id="' + escapeHtml(paragraphId) + '"' + attrs + '>' + content + '</p>';
           })
           .join("");
         return `<section class="chapter-section">${heading}${paragraphs}</section>`;
@@ -239,6 +216,7 @@
         ${chapterNavControls(chapterIndex, "bottom")}
       </article>
     `;
+    window.mequbalReferenceUI.decorate(chaptersRoot, currentLang);
   }
 
   function openChapter(id, options = {}) {
@@ -295,7 +273,6 @@
   function init() {
     const savedTheme = localStorage.getItem("mequbal-theme");
     const preferredTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-    const savedLang = localStorage.getItem("mequbal-language") || "en";
     const savedFontValue = localStorage.getItem("mequbal-font-index");
     const savedFontIndex = savedFontValue === null ? NaN : Number(savedFontValue);
     const savedNavCollapsed = localStorage.getItem("mequbal-nav-collapsed") === "true";
@@ -307,7 +284,7 @@
 
     setFontIndex(Number.isFinite(savedFontIndex) ? savedFontIndex : 1);
     setTheme(savedTheme || preferredTheme);
-    setLanguage(savedLang);
+    setLanguage();
     updateHash(currentChapterId, true);
     requestAnimationFrame(() => {
       const current = document.getElementById(currentChapterId);
@@ -334,10 +311,6 @@
 
     themeToggle.addEventListener("click", () => {
       setTheme(root.dataset.theme === "dark" ? "light" : "dark");
-    });
-
-    langButtons.forEach((button) => {
-      button.addEventListener("click", () => setLanguage(button.dataset.lang, { keepPosition: true }));
     });
 
     textDecrease.addEventListener("click", () => setFontIndex(currentFontIndex - 1));
