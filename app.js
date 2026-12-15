@@ -148,6 +148,10 @@
   }
 
   function validChapterId(id) {
+    if (id === "maaseh-bereshit" && availableChapterIds.has("sod-hatorah")) return "sod-hatorah";
+    if (id === "night-practice" && availableChapterIds.has("avodat-halayla")) return "avodat-halayla";
+    if (id === "tikun-practica-nocturna" && availableChapterIds.has("avodat-halayla")) return "avodat-halayla";
+    if (id === "middot" && availableChapterIds.has("moach-lev-kaved")) return "moach-lev-kaved";
     if (id === "derej-kavanah-teshuvah" && availableChapterIds.has("kavanah")) return "kavanah";
     return availableChapterIds.has(id) ? id : availableChapters[0]?.id || "";
   }
